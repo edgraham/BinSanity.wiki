@@ -122,6 +122,15 @@ Binsanity-profile -i igm.fa -s igmBAM_Files --ids igm_contig_ids.txt -c igm_cove
 ```
 This will output two files, `igm_coverage.cov` and `igm_coverage.cov.x100.lognorm` into the working directory. The file you will input into the next step will be the transformed file `igm_coverage.cov.x100.lognorm`. 
 > ## BinSanity-wf ##
+Once the coverage profile is generated for your fasta file you can run either `Binsanity-wf`, `Binsanity`, `Binsanity-refine`, or `Binsanity-lc`. Here we will explain the usage of `Binsanity-wf`.
+<p>
+<p>
+
+* `Binsanity-wf` is a workflow designed to implement the biphasic approach of Binsanity whereby `Binsanity` (which only implements coverage for clustering) and `Binsanity-refine` (which incorporates kmers and %GC into clustering) are integrated into a single workflow that optimizes the final cluster output. The workflow does the following:
+   1. Uses the `Binsanity` script to cluster contigs using ONLY coverage
+   2. Uses CheckM to estimate completeness and redundancy prior to refinement
+   3. Uses `Binsanity-refine` to refine bins from Step 1. that have high redundancy and low completion (defined in section below)
+   4. Creates a final set of refined bins 
 
 ```
 usage: Binsanity-wf -f [/path/to/fasta] -l [FastaFile] -c [CoverageFile] -o [OutputDirectory]
@@ -169,3 +178,19 @@ optional arguments:
                         Specify a preference for refinement. [Default: -25]
   --version             show program's version number and exit
 ```
+
+#### Setting Completion and Redundancy Estimates for refinement ####
+
+For the purposes of our analysis we used CheckM as a means of generally indicating high and low redundancy bins to use the refinement script on. To speed up this process a script was written `checkm_analysis` to parse the output of checkM qa and separate Binsanity produced bins into categories of high redundancy, low completion, high completion, and strain redundacy.<p>
+
+Currently the thresholds written into the script place bins into categories using the following parameters:<p>
+* High completion: greater than 95% complete with < 10% redundancy, greater than 80% with <5% redundancy,  or > 50% with < 2% redundacy
+* Low completion: less than 50% complete with <5%redundancy
+* Strain redundancy: greater than 90% complete with > 90% strain heterogeneity
+* High Redundancy: 80% complete with >10% redundacy, or 50% complete > 5% redundacy
+<p>
+The program is written in to the script `Binsanity-wf`, but can also be called as a stand alone script available in the Utils. It is run as: <p>
+`checkm_analysis -checkM [checkm_qa tab delimited output]`
+<p>
+It should be noted that selection of the high and low redundancy values are an arbitrary cut off and the values of generally accepted redundancy, completion, and strain heterogeneity are up for debate so it is recommended that if you use the script that you decide what the best cut off values are for your purposes. For example if you are looking for members of the [candidate phyla radiation (CPR)](doi:10.1038/nature14486) the completion estimates may place the bin below accepted thresholds within this context of 'high completion' and 'low completion'. <p>
+CheckM is also only one means of evaluating bins. This script is provided as a means to make refinement using BinSanity slightly simpler by quickly moving bins produced during a first pass of BinSanity into smaller categories for further analysis (Note this isn't really necessary if you have a small enough data, but for example in cases where we have produced 100's of bins using BinSanity it becomes increasingly more time consuming to manually separate the high and low redundancy bins.)
