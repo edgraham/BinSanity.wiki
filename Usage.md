@@ -1,0 +1,171 @@
+# Script Usage #
+> ## Binsanity-profile ##
+**NOTE That the BinSanity Profile step will fail if fasta headers aren't simplified.
+This means that the headers should have a single word with no spaces as a descriptor as follows**
+```
+>contig_1
+ATCAGTACGTAGCTGCGTCAGTCAGGCTAGCTAGCTAGCTAGCTGATCGTAGCTCGTAGCTTATATATATATATTTTTTT
+>contig_2
+...
+```
+   * If your contigs are not simplified use the `simplify-fasta` script provided with Binsanity.
+```
+usage: simplify-fasta -i inputFasta -o outputFasta
+
+optional arguments:
+  -h, --help     show this help message and exit
+  -i INPUTFASTA  Specify the name of the input file
+  -o INPUTOUT    Specify the name for the output file
+``` 
+> **BINSANITY PROFILE USAGE**
+```
+usage: Binsanity-profile -i fasta_file -s {sam,bam}_file --id contig_ids.txt -c output_file
+
+    Binsanity clusters contigs based on coverage and refines these 'bins' using tetramer frequencies and GC content.
+    ----------------------------------------------------------------------------------------------------------------
+    Binsanity-profile is used to generate coverage files for
+    input to BinSanity. This uses Featurecounts to generate a
+    a coverage profile and transforms data for input into Binsanity,
+    Binsanity-refine, and Binsanity-wf
+
+
+optional arguments:
+  -h, --help            show this help message and exit
+  -i INPUTFILE          Specify fasta file being profiled
+  -s INPUTSAM
+                            identify location of BAM files
+                            BAM files should be indexed and sorted
+  --ids INPUTIDS
+                            Identify file containing contig ids
+  -c OUTPUTFILE
+                            Identify name of output file for coverage information
+  --transform TRANSFORM
+
+                            Indicate what type of data transformation you want in the final file (default is log):
+                            scale --> Scaled by multiplying by 100 and log transforming
+                            log --> Log transform
+                            None --> Raw Coverage Values
+                            X5 --> Multiplication by 5
+                            X10 --> Multiplication by 10
+                            X100 --> Multiplication by 100
+                            SQR --> Square root
+                            We recommend using a scaled log transformation for initial testing.
+                            Other transformations can be useful on a case by case basis
+  --version             show program's version number and exit
+```
+<P>
+First you need to generate input files for Binsanity (e.g the coverage profile).
+To generate input files for BinSanity the script `Binsanity-profile` is provided:
+* `Binsanity-profile` generates a `coverage` file containing both average contig coverage from a `.BAM` file calculated via featureCounts. In our tests we used Bowtie2 to produce a `.SAM` file, and the converted to a `.BAM` file using SamTools.  To maintain consistency we used the `.cov` suffix for all files output from this script. The script also takes as input the contig ids to be used in generating a profile. This is to reduce the size of the file by excluding contigs that wont be clustered (for example if you wanted to cluster only contigs greater than 1000 bp you would have a list of contig ids greater than 1000bp).
+
+* There are multiple transformation options identified by the flag `--transform`. We recommend the scaled option.
+  * scale --> Scaled by multiplying by 100 and log transformed
+  * log --> Log transform
+  * None --> Raw Coverage Values
+  * X5 --> Multiplication by 5 
+  * X10 --> Multiplication by 10
+  * X100 --> multiplication by 100
+  * SQR --> Square root<br />
+* The `--ids` flag should indicate a file containing the contig ids. This can easily be generated via bash, or through our utilites script `get-ids`. This has parameters `-f` to identify directory containing assembly file, `-l` to identify name of fasta file,`-o` to identify name for output file containing contig ids,  `-x` containign the size cutoff for inclusion in the final coverage profile.
+```
+contig-1
+contig-2
+contig-3
+.....
+```
+<p> Other transformations can be useful in cases where there is an extremely low range distribution of coverages and when coverage values are low
+
+```
+$ Binsanity-profile -i assembly.fa -s directory/to/BAM/files --ids ids.txt
+```
+* Note that it will read in ALL BAM files in the directory indicated and try to incorporate those into the coverage profile
+* This script will output two files. The raw `.cov` file and the transformed `.cov.x100.lognorm` coverage profile.
+
+```
+$less assmebly.cov.x100.lognorm
+
+contig-1  1.2 0.4
+contig-2  1.0 0.4
+contig-3  1.3 4.2
+contig-4  1.1 5.1
+....
+```
+**EXAMPLE**
+Lets say you have a directory system that looks like this:
+```
+$ ls
+igmBAM_Files igm.fa 
+```
+Where igmBAM_Files is a directory containing the mapping files for the contigs contained in igm.fa. 
+While in this directory you would first need to generate the `ids` file. We provided the `get-ids` script for this purpose.
+```
+usage: get-ids -f directory/with/fasta -l fasta/file/ -o outputName -x contig/length > output
+
+optional arguments:
+  -h, --help        show this help message and exit
+  -f INPUTPUTATIVE  Specify the directory containing fasta file
+  -o INPUTOUTPUT    Specify the output file
+  -l INPUTFASTA     Specify fasta file
+  -x INPUTLENGTH    Specify minimum length to be incorporated
+```
+* Once a ids file is generated you can run `Binsanity-profile`
+<p>
+
+```
+$ ls
+igmBAM_Files igm.fa igm_contig_ids.txt
+```
+*Run Binsanity-profile*
+```
+Binsanity-profile -i igm.fa -s igmBAM_Files --ids igm_contig_ids.txt -c igm_coverage 
+
+```
+This will output two files, `igm_coverage.cov` and `igm_coverage.cov.x100.lognorm` into the working directory. The file you will input into the next step will be the transformed file `igm_coverage.cov.x100.lognorm`. 
+> ## BinSanity-wf ##
+
+```
+usage: Binsanity-wf -f [/path/to/fasta] -l [FastaFile] -c [CoverageFile] -o [OutputDirectory]
+
+    ************************************************************************************************
+    **************************************BinSanity*************************************************
+    **  Binsanity-wf is a workflow script that runs Binsanity and Binsanity-refine sequentially.  **
+    **  The following is including in the workflow:                                               **
+    **  STEP 1. Run Binsanity                                                                     **
+    **  STEP 2: Run CheckM to estimate completeness for Refinement                                **
+    **  STEP 3: Run Binsanity-refine                                                              **
+    **  STEP 4: Create Final BinSanity Clusters                                                   **
+    **                                                                                            **
+    ************************************************************************************************
+
+
+optional arguments:
+  -h, --help            show this help message and exit
+  -c INPUTCOVFILE
+                            Specify a Transformed Coverage File
+                            e.g Log transformed
+
+  -f FastaLocation      Specify directory containing your contigs
+  -p PREFERENCE         Specify a preference [Default: -3]
+                            Note: decreasing the preference leads to more lumping,
+                            increasing will lead to more splitting. If your range
+                            of coverages are low you will want to decrease the
+                            preference, if you have 10 or less replicates increasing
+                            the preference could benefit you.
+  -m MAXITER
+                            Specify a max number of iterations [Default: 4000]
+  -v ConvergenceIteration
+                        Specify the convergence iteration number [Default: 400]
+                            e.g Number of iterations with no change in the number
+                            of estimated clusters that stops the convergence.
+  -d DampeningFactor    Specify a damping factor between 0.5 and 1, [Default: 0.95]
+  -l FastaFile          Specify the fasta file containing contigs you want to cluster
+  -x SizeThreshold      Specify the contig size cut-off [Default: 1000 bp]
+  -o OutputDirectory    Give a name to the directory BinSanity results will be output in
+                            [Default: 'BINSANITY-RESULTS']
+  --threads THREADS     Indicate how many threads you want dedicated to the subprocess CheckM. [Default=1]
+  --kmer KMER           Indicate a number for the kmer calculation, the [Default: 4]
+  --Prefix PREFIX       Specify a prefix to append to the start of all files generated during Binsanity
+  --refine-preference INPUTREFINEDPREF
+                        Specify a preference for refinement. [Default: -25]
+  --version             show program's version number and exit
+```
