@@ -91,6 +91,8 @@ contig-4  1.1 5.1
 ....
 ```
 **EXAMPLE**
+<p>
+
 Lets say you have a directory system that looks like this:
 ```
 $ ls
@@ -113,7 +115,7 @@ optional arguments:
 
 ```
 $ ls
-igmBAM_Files igm.fa igm_contig_ids.txt
+igmBAM_Files  igm.fa  igm_contig_ids.txt
 ```
 *Run Binsanity-profile*
 ```
@@ -131,6 +133,9 @@ Once the coverage profile is generated for your fasta file you can run either `B
    2. Uses CheckM to estimate completeness and redundancy prior to refinement
    3. Uses `Binsanity-refine` to refine bins from Step 1. that have high redundancy and low completion (defined in section below)
    4. Creates a final set of refined bins 
+
+*Please take note of default preferences for the initial binning and refinement step (-3 and -25 respectively). In most cases these work well, but modifications can be made relative to the sample type and expected level of diversity.*
+<p>
 
 ```
 usage: Binsanity-wf -f [/path/to/fasta] -l [FastaFile] -c [CoverageFile] -o [OutputDirectory]
@@ -178,19 +183,41 @@ optional arguments:
                         Specify a preference for refinement. [Default: -25]
   --version             show program's version number and exit
 ```
+### *EXAMPLE* ###
+<p>
+Following the example schema above if your working directory has the following files: <p>
 
-#### Setting Completion and Redundancy Estimates for refinement ####
+```
+$ ls
+
+igmBAM_Files  igm.fa  igm_contig_ids.txt  igm_coverage.cov  igm_coverage.cov.x100.lognorm
+```
+
+You would run the following command while in this directory to use `Binsanity-wf`: <p>
+
+```
+$ Binsanity-wf -f . -l igm.fa -c igm_coverage.cov.x100.lognorm --threads [USER SPECIFIC] 
+```
+
+The final output will be deposited in the output specifed by `-o` or by default in a directory called `BINSANITY-RESULTS`. 
+<p>
+
+
+
+
+> #### Setting Completion and Redundancy Estimates for refinement ####
 
 For the purposes of our analysis we used CheckM as a means of generally indicating high and low redundancy bins to use the refinement script on. To speed up this process a script was written `checkm_analysis` to parse the output of checkM qa and separate Binsanity produced bins into categories of high redundancy, low completion, high completion, and strain redundacy.<p>
 
 Currently the thresholds written into the script place bins into categories using the following parameters:<p>
-* High completion: greater than 95% complete with < 10% redundancy, greater than 80% with <5% redundancy,  or > 50% with < 2% redundacy
-* Low completion: less than 50% complete with <5%redundancy
-* Strain redundancy: greater than 90% complete with > 90% strain heterogeneity
-* High Redundancy: 80% complete with >10% redundacy, or 50% complete > 5% redundacy
+ * High completion: greater than 95% complete with < 10% redundancy, greater than 80% with <5% redundancy,  or > 50% with < 2% redundacy
+ * Low completion: less than 50% complete with <5%redundancy
+ * Strain redundancy: greater than 90% complete with > 90% strain heterogeneity
+ * High Redundancy: 80% complete with >10% redundacy, or 50% complete > 5% redundacy
 <p>
 The program is written in to the script `Binsanity-wf`, but can also be called as a stand alone script available in the Utils. It is run as: <p>
 `checkm_analysis -checkM [checkm_qa tab delimited output]`
 <p>
 It should be noted that selection of the high and low redundancy values are an arbitrary cut off and the values of generally accepted redundancy, completion, and strain heterogeneity are up for debate so it is recommended that if you use the script that you decide what the best cut off values are for your purposes. For example if you are looking for members of the [candidate phyla radiation (CPR)](doi:10.1038/nature14486) the completion estimates may place the bin below accepted thresholds within this context of 'high completion' and 'low completion'. <p>
-CheckM is also only one means of evaluating bins. This script is provided as a means to make refinement using BinSanity slightly simpler by quickly moving bins produced during a first pass of BinSanity into smaller categories for further analysis (Note this isn't really necessary if you have a small enough data, but for example in cases where we have produced 100's of bins using BinSanity it becomes increasingly more time consuming to manually separate the high and low redundancy bins.)
+
+CheckM is also only one means of evaluating bins. This script is provided as a means to make refinement using BinSanity slightly simpler by quickly moving bins produced during a first pass of BinSanity into smaller categories for further analysis. If you wish to use another means of evaluating genomes and discerning completion/contamination while still utilizing Binsanity we have provided the stand alone script `Binsanity`, which can then be followed by genome evlaution and extraction of high quality genomes, followed by usage of the script `Binsanity-refine`. Please reach out if you have any questions regarding this.
