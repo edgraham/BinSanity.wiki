@@ -203,9 +203,11 @@ The final output will be deposited in the output specifed by `-o` or by default 
 <p>
 
 
+> ## Binsanity-lc ##
 
+Updating...
 
-> #### Setting Completion and Redundancy Estimates for refinement ####
+> ## Setting Completion and Redundancy Estimates for refinement ##
 
 For the purposes of our analysis we used CheckM as a means of generally indicating high and low redundancy bins to use the refinement script on. To speed up this process a script was written `checkm_analysis` to parse the output of checkM qa and separate Binsanity produced bins into categories of high redundancy, low completion, high completion, and strain redundacy.<p>
 
