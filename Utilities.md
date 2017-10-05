@@ -141,7 +141,8 @@ optional arguments:
   -i          Specify the name of the input file
   -o          Specify the name for the output file```
 
-
+```
+--------------------------------------
 > #### **`transform-coverage-profile`** ####
 
 * This script is used to transform a raw coverage profile for clustering. 
@@ -158,7 +159,6 @@ usage: transform-coverage-profile -c Output -t transform
         **       Binsanity-profile. The script takes as input the `.cov` file      **
         **       output from Binsanity-profile (or another coverage profile)       **
         *****************************************************************************
-
 optional arguments:
   -h, --help      show this help message and exit
   -c INPUTOUTPUT  Specify the cov
