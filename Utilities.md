@@ -29,6 +29,82 @@ optional arguments:
   -e          Specify the extension for your alignments (must be in Fasta format)
   --Prefix    Specify the prefix that links your alignments (ex: if you have two alignments TOBG_RpL10, TOBG_RpL24, the --Prefix would be TOBG
   -o          Specify output file
-  -N          Specify the minimum number of sequences needed to be included in concatenation```
+  -N          Specify the minimum number of sequences needed to be included in concatenation
+```
 
+> **EXAMPLE** 
 
+<p>
+
+if you have three alignment files calle `alignment_ribosomal1.aln`, `alignment_ribosomal2.aln`, and `ribosomal3.aln` with the following contents:
+
+```
+$ head *aln
+==> alignment_ribosomal1.aln <==
+>Org1
+ACGTACTGTGCGTCATGCA
+>Org3
+AA--ACGTATG--CCC-TA
+>Org4
+AA-GTCATA------CATT
+==> alignment_ribosomal2.aln <==
+>Org1
+TCGTTC-GCGTCAGG----CA
+>Org2
+TCGTT--ACGTATG-CCTAGA
+>Org3
+TCGATCA--CGTATGCCTAGA
+==> alignment_ribosomal3.aln <==
+>Org1
+ACGAAC-GCGA-AG-T-C-CA
+>Org2
+ACGA-A-GCGTATG--CCTAGA
+>Org3
+AC-AACAGCC-TATGCCT--A
+```
+And you wanted to concatenate your alignments by running the following command, specifying that sequence record needs to be in at least two of the files to be included in the final output:
+`concat -f . -e .aln --Prefix alignment -o concatenated_riboalign.aln -N 2`
+
+The final file would look like:
+
+```
+$ head concatenated_riboalign.aln
+>Org1
+ACGTACTGTGCGTCATGCA-TCGTTC-GCGTCAGG----CA-ACGAAC-GCGA-AG-T-C-CA
+>Org2
+--------------------TCGTT--ACGTATG-CCTAGA-ACGA-A-GCGTATG--CCTAGA
+>Org3
+AA--ACGTATG--CCC-TA-TCGATCA--CGTATGCCTAGA-AC-AACAGCC-TATGCCT--A
+
+```
+> #### **`get-ids`** ####
+
+* This script is built to generate a file containing contig id's of all contigs greater than a specified size threshold. The output file from this is needed to run Binsanity-profile and can be used as input for the `--ids` flag. 
+Usage is shown below:
+
+```
+usage: get-ids -f directory/with/fasta -l fasta/file/ -o outputName -x contig/length
+
+    *****************************************************************************
+    *********************************BinSanity***********************************
+    **    The `get-ids` script is built to generate a file containing contig   **
+    **    names of all contigs greater than size the size indicated by `-x`    **
+    **    for input into Binsanity-profile.                                    **
+    *****************************************************************************
+
+optional arguments:
+  -h, --help  show this help message and exit
+  -f          Specify the directory containing fasta file
+  -o          Specify the output file
+  -l          Specify fasta file
+  -x          Specify minimum length to be incorporated
+```
+
+This will output a tab delimited file with contig ids like this:
+
+```
+contig_1
+contig_2
+contig_8
+contig_9
+```
