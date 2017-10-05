@@ -108,3 +108,66 @@ contig_2
 contig_8
 contig_9
 ```
+<p>
+
+<p>
+
+<p>
+
+-----------------------------------
+> #### **`simplify-fasta`** ####
+
+* This is a script made to simplfy fasta headers. BinSanity doesn't really like it when the fasta headers have too many categories. For example BinSanity will throw and error if your headers look like:
+
+`>AB004394.1 Mus musculus DNA, chromosome 17, clone: BAC 238P22, genomic survey sequence`
+
+All the spaces and `,` will confuse the program so this script simplfies the names by systematically going through and renaming each contig as `>contig_[count]`.
+
+Usage is shown below:
+
+```
+usage: simplify-fasta -i inputFasta -o outputFasta
+
+        *****************************************************************************
+        *********************************BinSanity***********************************
+        **    The `simplify-fasta` script is built to simplify fasta headers so as **
+        **    not to run into errors when running BinSanity. Simplified headers    **
+        **    means that every contig id is only made up of a single word. This    **
+        **    will rename your fasta ids as `>contig_1`, `>contig_2`, and so on.   **
+        *****************************************************************************
+
+optional arguments:
+  -h, --help  show this help message and exit
+  -i          Specify the name of the input file
+  -o          Specify the name for the output file```
+
+
+> #### **`transform-coverage-profile`** ####
+
+* This script is used to transform a raw coverage profile for clustering. 
+
+Usage is shown below:
+
+```
+usage: transform-coverage-profile -c Output -t transform
+
+        *****************************************************************************
+        ********************************BinSanity************************************
+        **       The `transform-coverage-profile` script is made to expedite the   **
+        **       transformation of a raw coverage profile without re-running       **
+        **       Binsanity-profile. The script takes as input the `.cov` file      **
+        **       output from Binsanity-profile (or another coverage profile)       **
+        *****************************************************************************
+
+optional arguments:
+  -h, --help      show this help message and exit
+  -c INPUTOUTPUT  Specify the cov
+  -t TRANSFORM
+                      Indicate what type of data transformation you want in the final file (default is log):
+                      scale --> Multiplication by 100 and log transform
+                      log --> Log transform
+                      X5 --> Multiplication by 5
+                      X10 --> Multiplication by 10
+                      SQR --> Square root
+                      We recommend using a log transformation for initial testing. Other transformations can be useful in cases where there is an extremely low range distribution of coverages and when coverage values are low
+```
