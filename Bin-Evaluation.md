@@ -74,7 +74,7 @@ optional arguments:
     * High completion: greater than 95% complete with < 10% redundancy, greater than 80% with <5% redundancy,  or > 50% with < 2% redundacy
     * Low completion: less than 50% complete with <5%redundancy
     * Strain redundancy: greater than 90% complete with > 90% strain heterogeneity
-    * High Redundancy: 80% complete with >10% redundacy, or 50% complete > 5% redundacy
+    * High Redundancy: less than 80% complete with >10% redundacy, or less than 50% complete > 5% redundacy
 
 * If you want to adjust those thresholds you'll need to go into the codebase and find this subsection
 <p>
