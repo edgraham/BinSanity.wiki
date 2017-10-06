@@ -42,7 +42,7 @@ optional arguments:
 4. Adjusted-Rand Index (ARI)
     + The ARI considers similarity between predicted and true cluster labels similar to the V-measure. But it also adds another layer and this similarity is then adjusted for chance using a probability heuristic. 
 
-    See [this paper by Hirschberg and Rosenberg](https://doi.org/10.7916/D80V8N84) for more information on recall, precision, and the V-measure. See this paper by Hubert and Arabie](https://doi.org/10.1007/BF01908075) for more information on the Adjusted Rand Index.
+    See [this paper by Hirschberg and Rosenberg](https://doi.org/10.7916/D80V8N84) for more information on recall, precision, and the V-measure. See this paper by [Hubert and Arabie](https://doi.org/10.1007/BF01908075) for more information on the Adjusted Rand Index.
 
 <p>
 
