@@ -2,7 +2,7 @@
 ```
 $ sudo pip install BinSanity
 ```
-* Before testing be sure you have all of the dependencies below installed. Some of these are NOT pip installable
+* Before testing be sure you have all of the dependencies below installed 
 <p>
 
 
