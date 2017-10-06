@@ -123,6 +123,8 @@ Binsanity-profile -i igm.fa -s igmBAM_Files --ids igm_contig_ids.txt -c igm_cove
 
 ```
 This will output two files, `igm_coverage.cov` and `igm_coverage.cov.x100.lognorm` into the working directory. The file you will input into the next step will be the transformed file `igm_coverage.cov.x100.lognorm`. 
+
+
 -----------------------------------------------------------
 > ## BinSanity-wf ##
 Once the coverage profile is generated for your fasta file you can run either `Binsanity-wf`, `Binsanity`, `Binsanity-refine`, or `Binsanity-lc`. Here we will explain the usage of `Binsanity-wf`.
@@ -197,11 +199,39 @@ igmBAM_Files  igm.fa  igm_contig_ids.txt  igm_coverage.cov  igm_coverage.cov.x10
 You would run the following command while in this directory to use `Binsanity-wf`: <p>
 
 ```
-$ Binsanity-wf -f . -l igm.fa -c igm_coverage.cov.x100.lognorm --threads [USER SPECIFIC] 
+$ Binsanity-wf -f . -l igm.fa -c Infant_gut_assembly.cov.x100.lognorm -o IGM-BinsanityWF
 ```
 
-The final output will be deposited in the output specifed by `-o` or by default in a directory called `BINSANITY-RESULTS`. 
+The final output will be deposited in the output specifed by `-o` or by default in a directory called `BINSANITY-RESULTS`. In this case we chose to output into a directory called `IGM-BinsanityWF` which contains the following after running Binsanity-wf: 
 <p>
+
+
+```
+$ ls  IGM-BinsanityWF
+BinSanity-Final-bins  BinSanityWf_4mer_frequencies.txt          BinSanityWf_GC_count.txt  BinSanityWf.log
+Binsanity-records     BinSanityWf_checkm_lineagewf-results.txt  BinSanityWf_kmerGC.txt
+```
+
+
+<p>
+
+Now we can break down each of these files to better understand the output.
+
+
+* `Binsanity-Final-bins` is a directory that will contain all of the final bins generated from `Binsanity-lc`. When running the example dataset you should have 33 final bins output into this directory. <p>
+
+  * `BinSanityWf.log` is a copy of the logfile for the run which you can scroll through to track the clustering process. <p>
+
+  * `Binsanity-records` is a directory that contains the CheckM results following the initial clustering with Affinity Propagation which have been classified as either high completion, high redundancy, and strain heterogeneous. Additionally this directory contains the refined bins. This is identical to the `Binsanity-records` directory seen in `Binsanity-wf`.<p>
+
+  * `BinSanityWf_4mer_frequencies.txt` contains the k-mer frequency table for the last refined cluster<p>
+
+  * `BinSanityWf_GC_count.txt` contains the GC% table for the last refined clusterBinSanityLC-kmerGC.txt<p>
+
+  * `BinSanityWf_kmerGC.txt` contains the combined coverage profile with both GC% and k-mer frequencies for the last refined cluster. <p>
+
+  * ` BinSanityWf_checkm_lineagewf-results.txt` contains the `checkm qa` reults following Step 1 clustering with Binsanity.
+
 
 -----------------------------------------------------------------------------------------
 > ## Binsanity-lc ##
@@ -274,7 +304,9 @@ optional arguments:
     * `-C` sets the cluster number for K-Means.K-Means, unlike AP, classifies and clusters a dataset assuming a k number of clusters which is fixed a priori. The default is 100, but if you have less than 100,000 contigs and are choosing to use `Binsanity-lc` you should reduce this number. The idea behind subsetting is that we split the contigs into more maneagable subunity, but if the number is too high compared to the number of contigs you will end up running out of memory again when it attempts to cluster with AP. So for example if you had 50,000 contigs I would set the `-C` to 50.
     * `--threads` will dictate how many threads to deticate to K-Means AND CheckM. If the default is 1 and if your forget to set it for your machine expect for this whole process to take forever.
 
-#### **EXAMPLE OF BINSANITY-LC** #### <p>
+#### **EXAMPLE OF BINSANITY-LC** #### 
+
+<p>
 
 So using the Example DataSet in the github you can test the `Binsanity-lc` run. <p>
 
