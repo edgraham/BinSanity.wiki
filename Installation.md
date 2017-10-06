@@ -52,3 +52,78 @@ $ cd subread-1.*.*-source/src
 $ make -f Makefile.Linux ; cd ../
 ```
 * This will produce a directory called `bin` in the `subread-1.x.x-source` file containing the executables for `featureCounts`. These should be copied into your path. 
+
+------------------------------
+
+### Once Installed Run A Quick Test with the Infant Gut Assembly Provided on Github ###
+
+>The Infant Gut Metagenome collected and curated by [Sharon et al. (2013)](http://dx.doi.org/10.1101/gr.142315.112) was clustered by us to test BinSanity. To confirm you have BinSanity working we have provided a folder `Example` containing the fasta file (`INFANT-GUT-ASSEMBLY.fa`) containing contigs for the Infant Gut Metagenome provided by [Eren et al. (2015)](https://doi.org/10.7717/peerj.1319). All files associated with our BinSanity run are also provided, which includes the combined coverage profile (produced using Bowtie2 v2.2.5 on defaults, `contig-coverage-bam.py`, and `cov-combine.py`.
+
+To run the test use the following command using the igm.fa and Infant_gut_assembly.cov.x100.lognorm
+
+```
+$ Binsanity -f . -l igm.fa -p -10 -c Infant_gut_assembly.cov.x100.lognorm     
+```
+The output should be as follows:
+```
+       ******************************************************
+        **********************BinSanity***********************
+        |____________________________________________________|
+        |                                                    |
+        |             Computing Coverage Array               |
+        |____________________________________________________|
+        
+        Preference: -10.0
+        Maximum Iterations: 4000
+        Convergence Iterations: 400
+        Contig Cut-Off: 1000
+        Damping Factor: 0.95
+        Coverage File: Infant_gut_assembly.cov.x100.lognorm
+        Fasta File: igm.fa
+        Output directory: BINSANITY-RESULTS
+        logfile: binsanity-logfile.txt
+
+        (4189, 11)
+        
+       ______________________________________________________
+      |                                                      |
+      |                 Clustering Contigs                   |
+      |______________________________________________________|
+      Cluster 0: 5
+      Cluster 1: 14
+      Cluster 2: 75
+      Cluster 3: 105
+      Cluster 4: 54
+      Cluster 5: 20
+      Cluster 6: 34
+      Cluster 7: 43
+      Cluster 8: 27
+      Cluster 9: 105
+      Cluster 10: 35
+      Cluster 11: 10
+      Cluster 12: 39
+      Cluster 13: 30
+      Cluster 14: 727
+      Cluster 15: 256
+      Cluster 16: 574
+      Cluster 17: 7
+      Cluster 18: 620
+      Cluster 19: 508
+      Cluster 20: 350
+      Cluster 21: 551
+
+	  	Total Number of Bins: 22
+
+         *|*|*|*|*|*|*|*|*|*|*|*|*|*|*|*|*|*|*|*|*|*|*|*|*|*|*
+         _____________________________________________________
+        |                                                     |
+        |                   Creating Bins                     |
+        |_____________________________________________________|
+
+         _____________________________________________________
+
+                       Putative Bins Computed
+                       in 233.362998962 seconds
+         _____________________________________________________
+
+```
