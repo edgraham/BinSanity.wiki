@@ -222,15 +222,15 @@ Now we can break down each of these files to better understand the output.
 
   * `BinSanityWf.log` is a copy of the logfile for the run which you can scroll through to track the clustering process. <p>
 
-  * `Binsanity-records` is a directory that contains the CheckM results following the initial clustering with Affinity Propagation which have been classified as either high completion, high redundancy, and strain heterogeneous. Additionally this directory contains the refined bins. This is identical to the `Binsanity-records` directory seen in `Binsanity-wf`.<p>
+  * `Binsanity-records` is a directory that contains the CheckM results following the initial clustering with Affinity Propagation which have been classified as either high completion, high redundancy, and strain heterogeneous. Additionally this directory contains the refined bins. It also contains the following files:<p>
 
-  * `BinSanityWf_4mer_frequencies.txt` contains the k-mer frequency table for the last refined cluster<p>
+     * `BinSanityWf_4mer_frequencies.txt` contains the k-mer frequency table for the last refined cluster<p>
 
-  * `BinSanityWf_GC_count.txt` contains the GC% table for the last refined clusterBinSanityLC-kmerGC.txt<p>
+     * `BinSanityWf_GC_count.txt` contains the GC% table for the last refined clusterBinSanityLC-kmerGC.txt<p>
 
-  * `BinSanityWf_kmerGC.txt` contains the combined coverage profile with both GC% and k-mer frequencies for the last refined cluster. <p>
+     * `BinSanityWf_kmerGC.txt` contains the combined coverage profile with both GC% and k-mer frequencies for the last refined cluster. <p>
 
-  * ` BinSanityWf_checkm_lineagewf-results.txt` contains the `checkm qa` reults following Step 1 clustering with Binsanity.
+     * ` BinSanityWf_checkm_lineagewf-results.txt` contains the `checkm qa` reults following Step 1 clustering with Binsanity.
 
 
 -----------------------------------------------------------------------------------------
