@@ -123,6 +123,7 @@ Binsanity-profile -i igm.fa -s igmBAM_Files --ids igm_contig_ids.txt -c igm_cove
 
 ```
 This will output two files, `igm_coverage.cov` and `igm_coverage.cov.x100.lognorm` into the working directory. The file you will input into the next step will be the transformed file `igm_coverage.cov.x100.lognorm`. 
+-----------------------------------------------------------
 > ## BinSanity-wf ##
 Once the coverage profile is generated for your fasta file you can run either `Binsanity-wf`, `Binsanity`, `Binsanity-refine`, or `Binsanity-lc`. Here we will explain the usage of `Binsanity-wf`.
 <p>
@@ -202,11 +203,144 @@ $ Binsanity-wf -f . -l igm.fa -c igm_coverage.cov.x100.lognorm --threads [USER S
 The final output will be deposited in the output specifed by `-o` or by default in a directory called `BINSANITY-RESULTS`. 
 <p>
 
-
+-----------------------------------------------------------------------------------------
 > ## Binsanity-lc ##
 
-Updating...
+* When runnin BinSanity if you encounter an error similar to `S += ((np.finfo(np.double).eps * S + np.finfo(np.double).tiny * 100) *MemoryError` you may be hitting a memory wall when attempting to cluster. Affinity propagation (AP) has time and memory requirements that scale linearly with the number of inputs. In essence this means the difference between clustering 90,000 contigs and 120,000 contigs can be 100's of gb's of memory. The most common error you'll get is due to numpy crashing due to insufficient memory. As of this update there are two ways I suggest dealing with this error. 
+    1. You could look at your assembly statistics. If you are running BinSanity with defaults the size cut-off is 1000bp. So looking at your assembly how many contigs are less than 5kb? Although we set a default cut off of 1000bp smaller contigs such as this can have slightly divergent coverage profiles and compositional profiles and may cause difficulty while clustering. While running the Tara Oceans dataset in our lab we found that based on our assemblies ~100,000 contigs was what were were left with when we clustered only contigs greater than 5kb. This cut-off worked well for our machine which is a Dell PowerEdge R920 with 1TB of available RAM and Intel Xeon 2.3GHz processor. When we hit ~120,000 contigs though the program typically crashed due to its memory consumption. <p><p>
 
+    2. The second option would be to try `Binsanity-lc`. `Binsanity-lc` is a workflow similar to `Binsanity-wf`, but prior to clustering with AP `Binsanity-lc` initially subsets contigs using coverage and [K-Means clustering](http://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html). K-Means is more computationally feasible for assemblies with greater than 100,000 contigs. Following this `Binsanity-lc` follows the same workflow as `Binsanity-wf`. Although this will deal with larger assemblies it is not as accurate as using `Binsanity-wf` and we only recommend using if your assembly is too large for `Binsanity-wf` to handle. The parameters for `Binsanity-lc` are shown below: <p><p>
+
+```
+usage: Binsanity-lc -f [/path/to/fasta] -l [fastafile] -c [coverage file] -o [output directory]
+
+
+    ************************************************************************************************
+    **************************************BinSanity*************************************************
+    **    Binsanity-lc is a workflow script that will subset assemblies larger than 100,000       **
+    **    contigs using coverage prior to running Binsanity and Binsanity-refine sequentially.    **
+    **    The following is including in the workflow:                                             **
+    **       Step 1: Use Coverage to Subsample contigs with K-mean Clustering                     **
+    **       STEP 2: Run Binsanity                                                                **
+    **       STEP 3: Run CheckM to estimate completeness for Refinement                           **
+    **       STEP 4: Run Binsanity-refine                                                         **
+    **       STEP 5: Creat Final BinSanity Clusters                                               **
+    **                                                                                            **
+    ************************************************************************************************
+
+
+optional arguments:
+  -h, --help            show this help message and exit
+  -c CoverageFile       Specify a Coverage File
+
+  -f FastaLocation      Specify directory containing Fasta File to be clustered
+
+  -p Preference         Specify a preference [Default: -3]
+                            Note: decreasing the preference leads to more lumping,
+                            increasing will lead to more splitting. If your range
+                            of coverages are low you will want to decrease the
+                            preference, if you have 10 or less replicates increasing
+                            the preference could benefit you.
+
+  -m MaximumIterations  Specify a max number of iterations [Default: 4000]
+
+  -v ConvergenceIterations
+                        Specify the convergence iteration number [Default:400]
+                            e.g Number of iterations with no change in the number
+                            of estimated clusters that stops the convergence.
+
+  -d DampeningFactor    Specify a damping factor between 0.5 and 1 [Default: 0.95]
+
+  -l FastaFile Name     Specify the fasta file containing contigs you want to cluster
+-x SizeCutOff         Specify the contig size cut-off [Default:1000 bp]
+
+  -o Output Directory   Give a name to the directory BinSanity results will be output in
+                            [Default:'BINSANITY-RESULTS']
+
+  --threads Threads     Indicate how many threads you want dedicated to the subprocess CheckM
+                            [Default: 1]
+
+  --kmer Kmer           Indicate a number for the kmer calculation [Default: 4]
+
+  --refine-preference   Specify a preference for refinement [Default: -25]
+
+  -C ClusterNumber      Indicate a number of initial clusters for kmean [Default:100]
+
+  --Prefix Prefix       Specify a prefix to append to the start of all directories generated during Binsanity
+
+  --version             show program's version number and exit
+```
+* For `Binsanity-lc` the key parameters that need to be set are the `-C` and `--threads`.
+    * `-C` sets the cluster number for K-Means.K-Means, unlike AP, classifies and clusters a dataset assuming a k number of clusters which is fixed a priori. The default is 100, but if you have less than 100,000 contigs and are choosing to use `Binsanity-lc` you should reduce this number. The idea behind subsetting is that we split the contigs into more maneagable subunity, but if the number is too high compared to the number of contigs you will end up running out of memory again when it attempts to cluster with AP. So for example if you had 50,000 contigs I would set the `-C` to 50.
+    * `--threads` will dictate how many threads to deticate to K-Means AND CheckM. If the default is 1 and if your forget to set it for your machine expect for this whole process to take forever.
+
+#### **EXAMPLE OF BINSANITY-LC** #### <p>
+
+So using the Example DataSet in the github you can test the `Binsanity-lc` run. <p>
+
+1.`cp` the `igm.fa` and `Infant_gut_assembly.cov.x100.lognorm` files into your working directory.<p>
+
+2. While in this directory run the command `Binsanity-lc -f . -l igm.fa -c Infant_gut_assembly.cov.x100.lognorm --threads 5 -C 5` <p>
+
+Let this run until it finishes (if you receive an error before it finishes, check that you have fufilled all the installation of dependencies). When you start the program a log will start printing to the screen so you can track your progress. It should look like this <p>
+
+
+```
+
+        ******************************************************
+        *******************BinSanity-lc***********************
+        |____________________________________________________|
+        |                                                    |
+        |             Computing Coverage Array               |
+        |____________________________________________________|
+
+          K-Mean cluster number: 5
+          Fasta File: igm.fa
+          Coverage File: Infant_gut_assembly.cov.x100.lognorm
+          Fasta File: igm.fa
+          Output Directory: BINSANITY-RESULTS
+          Contig Cut-Off: 1000
+          (4189, 11)
+
+        ____________________________________________________
+       |                                                    |
+       |        Initializing clustering via K-means         |
+       |____________________________________________________|
+
+          Cluster 0: 1069
+          Cluster 1: 2563
+          Cluster 2: 239
+          Cluster 3: 159
+          Cluster 4: 159
+          Total Number of Bins: 5
+.............
+``` 
+
+3. Once BinSanity-LC is finished running there should be a final directory called `BINSANITY-RESULTS` (or whatever you specify using `-o`). There will be multiple files in this directory that we will break down below: <p>
+
+
+```
+$ ls BINSANITY-RESULTS
+BinSanity-Final-bins              BinSanityLC-Binsanity-log.txt  BinSanityLC-KMEAN-BINS  Binsanity-records
+BinSanityLC-4mer-frequencies.txt  BinSanityLC-GC_count.txt       BinSanityLC-kmerGC.txt
+```
+
+  * `Binsanity-Final-bins` is a directory that will contain all of the final bins generated from `Binsanity-lc`. When running the example dataset you should have 32 final bins output into this directory. <p>
+
+  * `BinSanityLC-Binsanity-log.txt` is a copy of the logfile for the run which you can scroll through to track the clustering process. <p>
+
+  * `BinSanityLC-KMEAN-BINS` is a directory that contains the subseted contigs (output into bins) generated by the K-Mean Clustering step. 
+  * `Binsanity-records` is a directory that contains the CheckM results following the initial clustering with Affinity Propagation which have been classified as either high completion, high redundancy, and strain heterogeneous. Additionally this directory contains the refined bins. This is identical to the `Binsanity-records` directory seen in `Binsanity-wf`.<p>
+
+  * `BinSanityLC-4mer-frequencies.txt` contains the k-mer frequency table for the last refined cluster<p>
+
+  * `BinsanityLC-GC_count.txt` contains the GC% table for the last refined clusterBinSanityLC-kmerGC.txt<p>
+
+  * `BinSanityLC-kmerGC.txt` contains the combined coverage profile with both GC% and k-mer frequencies for the last refined cluster. <p>
+
+**The most important folder output though is the `BinSanity-Final-bins` which will contain the final set of bins** <p> 
+
+--------------------------------------
 > ## Setting Completion and Redundancy Estimates for refinement ##
 
 For the purposes of our analysis we used CheckM as a means of generally indicating high and low redundancy bins to use the refinement script on. To speed up this process a script was written `checkm_analysis` to parse the output of checkM qa and separate Binsanity produced bins into categories of high redundancy, low completion, high completion, and strain redundacy.<p>
