@@ -3,6 +3,9 @@ BinSanity contains a suite a scripts designed to cluster contigs generated from 
 
 Additionally, AP is a deterministic algorithim that does not need to set the number of clusters. Affinity Propagation has been shown to be more effective than methods such as k-means in clustering of pictures using a facial recognition as well as identifying regulated transcripts [(Check out the paper here)](10.1126/science.1136800). 
 
+Check out the usage section for a more detailed run through of new features in BinSanity v.0.2.6.1
+
+
 ## Core BinSanity Scripts: ##
 > More detailed descriptions of each script is given under the **Usage** section
 * `Binsanity`
