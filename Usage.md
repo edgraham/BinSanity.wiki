@@ -218,7 +218,7 @@ Binsanity-records     BinSanityWf_checkm_lineagewf-results.txt  BinSanityWf_kmer
 Now we can break down each of these files to better understand the output.
 
 
-* `Binsanity-Final-bins` is a directory that will contain all of the final bins generated from `Binsanity-lc`. When running the example dataset you should have 33 final bins output into this directory. <p>
+  * `Binsanity-Final-bins` is a directory that will contain all of the final bins generated from `Binsanity-lc`. When running the example dataset you should have 33 final bins output into this directory. <p>
 
   * `BinSanityWf.log` is a copy of the logfile for the run which you can scroll through to track the clustering process. <p>
 
