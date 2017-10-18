@@ -21,27 +21,30 @@ optional arguments:
 ```
 usage: Binsanity-profile -i fasta_file -s {sam,bam}_file --id contig_ids.txt -c output_file
 
-    Binsanity clusters contigs based on coverage and refines these 'bins' using tetramer frequencies and GC content.
-    ----------------------------------------------------------------------------------------------------------------
-    Binsanity-profile is used to generate coverage files for
-    input to BinSanity. This uses Featurecounts to generate a
-    a coverage profile and transforms data for input into Binsanity,
-    Binsanity-refine, and Binsanity-wf
-
+    ***********************************************************************
+    ******************************BinSanity********************************
+    **                                                                   **
+    **  Binsanity-profile is used to generate coverage files for         **
+    **  input to BinSanity. This uses Featurecounts to generate a        **
+    **  a coverage profile and transforms data for input into Binsanity, **
+    **  Binsanity-refine, and Binsanity-wf                               **
+    **                                                                   **
+    ***********************************************************************
+    ***********************************************************************
 
 optional arguments:
   -h, --help            show this help message and exit
-  -i INPUTFILE          Specify fasta file being profiled
-  -s INPUTSAM
+  -i INPUTFASTA         Specify fasta file being profiled
+  -s INPUTMAPLOC
                             identify location of BAM files
                             BAM files should be indexed and sorted
   --ids INPUTIDS
                             Identify file containing contig ids
-  -c OUTPUTFILE
+  -c OUTCOV
                             Identify name of output file for coverage information
   --transform TRANSFORM
 
-                            Indicate what type of data transformation you want in the final file (default is log):
+                            Indicate what type of data transformation you want in the final file [Default:log]:
                             scale --> Scaled by multiplying by 100 and log transforming
                             log --> Log transform
                             None --> Raw Coverage Values
@@ -51,12 +54,14 @@ optional arguments:
                             SQR --> Square root
                             We recommend using a scaled log transformation for initial testing.
                             Other transformations can be useful on a case by case basis
+  -T THREADS            Specify Number of Threads For Feature Counts [Default: 1]
+  -o OUTDIRECTORY       Specify directory for output files to be deposited [Default: Working Directory]
   --version             show program's version number and exit
 ```
 <P>
 First you need to generate input files for Binsanity (e.g the coverage profile).
 To generate input files for BinSanity the script `Binsanity-profile` is provided:
-* `Binsanity-profile` generates a `coverage` file containing both average contig coverage from a `.BAM` file calculated via featureCounts. In our tests we used Bowtie2 to produce a `.SAM` file, and the converted to a `.BAM` file using SamTools.  To maintain consistency we used the `.cov` suffix for all files output from this script. The script also takes as input the contig ids to be used in generating a profile. This is to reduce the size of the file by excluding contigs that wont be clustered (for example if you wanted to cluster only contigs greater than 1000 bp you would have a list of contig ids greater than 1000bp).
+* `Binsanity-profile` generates a `coverage` file containing both average contig coverage from a `.bam` file calculated via featureCounts. In our tests we used Bowtie2 to produce a `.sam` file, and the converted to a `.bam` file using SamTools.  To maintain consistency we used the `.cov` suffix for all files output from this script. The script also takes as input the contig ids to be used in generating a profile. This is to reduce the size of the file by excluding contigs that wont be clustered (for example if you wanted to cluster only contigs greater than 1000 bp you would have a list of contig ids greater than 1000bp).
 
 * There are multiple transformation options identified by the flag `--transform`. We recommend the scaled option.
   * scale --> Scaled by multiplying by 100 and log transformed
