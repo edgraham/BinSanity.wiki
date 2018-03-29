@@ -71,25 +71,26 @@ optional arguments:
 ```
 * `checkm_analysis` takes the output generated from the `checkm qa` [using default output parameters] and parses out the completion, contamination and redundancy values. These values are used to classify genomes into four categories defined below.
 *Currently the thresholds written into the script place bins into categories using the following parameters:*<p>
-    * High completion: greater than 95% complete with < 10% redundancy, greater than 80% with <5% redundancy,  or > 50% with < 2% redundacy
-    * Low completion: less than 50% complete with <5%redundancy
-    * Strain redundancy: greater than 90% complete with > 90% strain heterogeneity
-    * High Redundancy: less than 80% complete with >10% redundacy, or less than 50% complete > 5% redundacy
+    * High completion: greater than 95% complete with less than 10% redundancy, greater than 80% with less than 5% redundancy,  or greater than 50% with less than 2% redundacy
+    * Low completion: less than 50% complete with less than 2% redundancy
+    * Strain redundancy: greater than 90% complete, with greater than 10% redundancy and greater than 90% strain heterogeneity
+    * High Redundancy: Anything Bin not fiting in those categories is considered high redundancy.
 
 * If you want to adjust those thresholds you'll need to go into the codebase and find this subsection
 <p>
 
 ```python
-    if float(list_[12]) >95 and (float(list_[13])<10):
+        if float(list_[12]) >95 and (float(list_[13])<10):
             High_completion.append(list_[0])
-        elif float(list_[12]) >80 and (float(list_[13])<=5):
+        elif float(list_[12]) > 80 and (float(list_[13])<=5):
             High_completion.append(list_[0])
         elif float(list_[12]) > 50 and (float(list_[13])<=2):
             High_completion.append(list_[0])
-        elif float(list_[12]) < 50:
+        elif float(list_[12]) < 50 and (float(list_[13])<=2):
             Low_completion.append(list_[0])
-        elif float(list_[12])>80 and (float(list_[13])>10) and (float(list_[13])<=50):
-            Low_completion.append(list_[0])
-        elif float(list_[13])>50 and float(list_[14])>90:
+        elif float(list_[13])>90 and float(list_[13])>10 and float(list_[14])>90:
+            Strain_variation.append(list_[0])
+        else:
+            High_contamination.append(list_[0])
 ```
 * From this you can make your own modifications to the thresholds for each category.
