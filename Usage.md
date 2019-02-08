@@ -142,7 +142,7 @@ Once the coverage profile is generated for your fasta file you can run either `B
    3. Uses `Binsanity-refine` to refine bins from Step 1. that have high redundancy and low completion (defined in section below)
    4. Creates a final set of refined bins 
 
-*Please take note of default preferences for the initial binning and refinement step (-3 and -25 respectively). In most cases these work well, but modifications can be made relative to the sample type and expected level of diversity.*
+*Please take note of default preferences for the initial binning and refinement step (-3 and -25 respectively). In many cases these work well, but modifications should be made relative to the sample type and expected level of diversity.*
 <p>
 
 ```
@@ -213,8 +213,7 @@ The final output will be deposited in the output specifed by `-o` or by default 
 
 ```
 $ ls  IGM-BinsanityWF
-BinSanity-Final-bins  BinSanityWf_4mer_frequencies.txt          BinSanityWf_GC_count.txt  BinSanityWf.log
-Binsanity-records     BinSanityWf_checkm_lineagewf-results.txt  BinSanityWf_kmerGC.txt
+BinSanity-Final-bins BinSanityWf.log Binsanity-records.tar.gz
 ```
 
 
@@ -227,7 +226,7 @@ Now we can break down each of these files to better understand the output.
 
   * `BinSanityWf.log` is a copy of the logfile for the run which you can scroll through to track the clustering process. <p>
 
-  * `Binsanity-records` is a directory that contains the CheckM results following the initial clustering with Affinity Propagation which have been classified as either high completion, high redundancy, and strain heterogeneous. Additionally this directory contains the refined bins. It also contains the following files:<p>
+  * `Binsanity-records.tar.gz` is a gzip directory that contains all the intermediate results of clustering and the CheckM results following the initial clustering with Affinity Propagation which have been classified as either high completion, high redundancy, and strain heterogeneous. Here is a breif description of some of the files you will find in there:<p>
 
      * `[Prefix]_4mer_frequencies.txt` contains the k-mer frequency table for the last refined cluster<p>
 
@@ -255,7 +254,7 @@ Now we can break down each of these files to better understand the output.
 * When runnin BinSanity if you encounter an error similar to `S += ((np.finfo(np.double).eps * S + np.finfo(np.double).tiny * 100) *MemoryError` you may be hitting a memory wall when attempting to cluster. Affinity propagation (AP) has time and memory requirements that scale linearly with the number of inputs. In essence this means the difference between clustering 90,000 contigs and 120,000 contigs can be 100's of gb's of memory. The most common error you'll get is due to numpy crashing due to insufficient memory. As of this update there are two ways I suggest dealing with this error. 
     1. You could look at your assembly statistics. If you are running BinSanity with defaults the size cut-off is 1000bp. So looking at your assembly how many contigs are less than 5kb? Although we set a default cut off of 1000bp smaller contigs such as this can have slightly divergent coverage profiles and compositional profiles and may cause difficulty while clustering. While running the Tara Oceans dataset in our lab we found that based on our assemblies ~100,000 contigs was what were were left with when we clustered only contigs greater than 5kb. This cut-off worked well for our machine which is a Dell PowerEdge R920 with 1TB of available RAM and Intel Xeon 2.3GHz processor. When we hit ~120,000 contigs though the program typically crashed due to its memory consumption. <p><p>
 
-    2. The second option would be to try `Binsanity-lc`. `Binsanity-lc` is a workflow similar to `Binsanity-wf`, but prior to clustering with AP `Binsanity-lc` initially subsets contigs using coverage and [K-Means clustering](http://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html). K-Means is more computationally feasible for assemblies with greater than 100,000 contigs. Following this `Binsanity-lc` follows the same workflow as `Binsanity-wf`. Although this will deal with larger assemblies it is not as accurate as using `Binsanity-wf` and we only recommend using if your assembly is too large for `Binsanity-wf` to handle. The parameters for `Binsanity-lc` are shown below: <p><p>
+    2. The second option would be to try `Binsanity-lc`. `Binsanity-lc` is a workflow similar to `Binsanity-wf`, but prior to clustering with AP `Binsanity-lc` initially subsets contigs using coverage and [K-Means clustering](http://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html). K-Means is more computationally feasible for assemblies with greater than 100,000 contigs. Following this `Binsanity-lc` follows the same workflow as `Binsanity-wf`. The parameters for `Binsanity-lc` are shown below: <p><p>
 
 ```
 usage: Binsanity-lc -f [/path/to/fasta] -l [fastafile] -c [coverage file] -o [output directory]
@@ -369,15 +368,14 @@ Let this run until it finishes (if you receive an error before it finishes, chec
 
 ```
 $ ls BINSANITY-RESULTS
-BinSanity-Final-bins              BinSanityLC-Binsanity-log.txt  BinSanityLC-KMEAN-BINS  Binsanity-records
-BinSanityLC-4mer-frequencies.txt  BinSanityLC-GC_count.txt       BinSanityLC-kmerGC.txt
+BinSanity-Final-bins              BinSanityLC-Binsanity-log.txt  Binsanity-records.tar.gz
 ```
 
   * `Binsanity-Final-bins` is a directory that will contain all of the final bins generated from `Binsanity-lc`. When running the example dataset you should have 32 final bins output into this directory. <p>
 
   * `[Prefix]-BinsanityLC-log.txt` is a copy of the logfile for the run which you can scroll through to track the clustering process. <p>
 
-  * `Binsanity-records` is a directory that contains the CheckM results following the initial clustering with Affinity Propagation which have been classified as either high completion, high redundancy, and strain heterogeneous based on initial CheckM results. The following are other files or folders found in the `Binsanity-records` directory.<p>
+  * `Binsanity-records` is a directory that contains the initial K-means clustering results, the unrefined clustering results, and the CheckM results following the initial clustering with Affinity Propagation which have been classified as either high completion, high redundancy, and strain heterogeneous based on initial CheckM results. The following are other files or folders found in the `Binsanity-records` directory.<p>
 
     * `[Prefix]-high_completion` is a directory containing bins classified as high completion using results from CheckM following Step 2. clustering <p>
 
