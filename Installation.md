@@ -130,3 +130,7 @@ The output should be as follows:
          _____________________________________________________
 
 ```
+
+## **Installing the latest Docker image** ##
+
+UNDER DEVELOPMENT, WILL BE UPDATED ASAP
