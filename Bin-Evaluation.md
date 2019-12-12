@@ -3,7 +3,7 @@ At one point or another you may find yourself wanting to evlaute the performance
 > #### **`bin_evaluation`** ####
 * The `bin_evaluation` is used as indicated below.
 * **Please Note That This Script Only Works If You Have Reference Bins With The Optimal or Correct Contig Assignments**
-
+* **This script has not been verified to run in python3**
 ```
 usage: bin_evaluation -b Putative Genomes -r reference genomes -l suffix of fasta files
 
@@ -76,21 +76,7 @@ optional arguments:
     * Strain redundancy: greater than 90% complete, with greater than 10% redundancy and greater than 90% strain heterogeneity
     * High Redundancy: Anything Bin not fiting in those categories is considered high redundancy.
 
-* If you want to adjust those thresholds you'll need to go into the codebase and find this subsection
+* If you want to adjust those thresholds you'll need to go into the code base
 <p>
 
-```python
-        if float(list_[12]) >95 and (float(list_[13])<10):
-            High_completion.append(list_[0])
-        elif float(list_[12]) > 80 and (float(list_[13])<=5):
-            High_completion.append(list_[0])
-        elif float(list_[12]) > 50 and (float(list_[13])<=2):
-            High_completion.append(list_[0])
-        elif float(list_[12]) < 50 and (float(list_[13])<=2):
-            Low_completion.append(list_[0])
-        elif float(list_[13])>90 and float(list_[13])>10 and float(list_[14])>90:
-            Strain_variation.append(list_[0])
-        else:
-            High_contamination.append(list_[0])
-```
 * From this you can make your own modifications to the thresholds for each category.
