@@ -2,7 +2,7 @@
 > ### Packaged with Binsanity are a series of other potentially useful scripts that may help with your bioinformatic workflow ###
 ------------------------------------------
 > #### **`concat`** ####
-
+* NOT TESTED IN PYTHON3 YET
 * When conducting a phylogenomic analysis it is becoming increasingly common to build large phylogenetic trees using concatenated alignments of multiple conserved genes. Check out these papers: [1](https://doi:10.1038/nmicrobiol.2016.48), [2](https://doi:10.1128/AEM.01023-16), [3](https://doi.org/10.1016/S0168-9525(02)02744-0). 
 
    **_Why use a concatenated alignment in building a phylogenetic tree?_**
@@ -77,44 +77,8 @@ ACGTACTGTGCGTCATGCA-TCGTTC-GCGTCAGG----CA-ACGAAC-GCGA-AG-T-C-CA
 AA--ACGTATG--CCC-TA-TCGATCA--CGTATGCCTAGA-AC-AACAGCC-TATGCCT--A
 
 ```
-> #### **`get-ids`** ####
+------------------------------------------
 
-* This script is built to generate a file containing contig id's of all contigs greater than a specified size threshold. The output file from this is needed to run Binsanity-profile and can be used as input for the `--ids` flag. 
-Usage is shown below:
-
-```
-usage: get-ids -f directory/with/fasta -l fasta/file/ -o outputName -x contig/length
-
-    *****************************************************************************
-    *********************************BinSanity***********************************
-    **    The `get-ids` script is built to generate a file containing contig   **
-    **    names of all contigs greater than size the size indicated by `-x`    **
-    **    for input into Binsanity-profile.                                    **
-    *****************************************************************************
-
-optional arguments:
-  -h, --help  show this help message and exit
-  -f          Specify the directory containing fasta file
-  -o          Specify the output file
-  -l          Specify fasta file
-  -x          Specify minimum length to be incorporated
-```
-
-This will output a tab delimited file with contig ids like this:
-
-```
-contig_1
-contig_2
-contig_8
-contig_9
-```
-<p>
-
-<p>
-
-<p>
-
------------------------------------
 > #### **`simplify-fasta`** ####
 
 * This is a script made to simplfy fasta headers. BinSanity doesn't really like it when the fasta headers have too many categories. For example BinSanity will throw and error if your headers look like:
