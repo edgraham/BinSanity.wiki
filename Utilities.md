@@ -2,7 +2,7 @@
 > ### Packaged with Binsanity are a series of other potentially useful scripts that may help with your bioinformatic workflow ###
 ------------------------------------------
 > #### **`concat`** ####
-* NOT TESTED IN PYTHON3 YET
+* NOT TESTED IN PYTHON3 YET, CURRENTLY COMPATABLE WITH PYTHON2.7
 * When conducting a phylogenomic analysis it is becoming increasingly common to build large phylogenetic trees using concatenated alignments of multiple conserved genes. Check out these papers: [1](https://doi:10.1038/nmicrobiol.2016.48), [2](https://doi:10.1128/AEM.01023-16), [3](https://doi.org/10.1016/S0168-9525(02)02744-0). 
 
    **_Why use a concatenated alignment in building a phylogenetic tree?_**
