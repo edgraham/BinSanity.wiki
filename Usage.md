@@ -1,7 +1,7 @@
 # Script Usage #
 > ## Binsanity-profile ##
 **NOTE That the BinSanity Profile step will fail if fasta headers aren't simplified.
-This means that the headers should have a single word with no spaces as a descriptor as follows**
+This means that the headers should have a single word with no spaces as a descriptor as follows**.
 ```
 >contig_1
 ATCAGTACGTAGCTGCGTCAGTCAGGCTAGCTAGCTAGCTAGCTGATCGTAGCTCGTAGCTTATATATATATATTTTTTT
@@ -17,9 +17,9 @@ optional arguments:
   -i INPUTFASTA  Specify the name of the input file
   -o INPUTOUT    Specify the name for the output file
 ``` 
-> **BINSANITY PROFILE USAGE**
+> **BINSANITY-PROFILE USAGE**
 ```
-usage: Binsanity-profile -i fasta_file -s {sam,bam}_file --id contig_ids.txt -c output_file
+usage: Binsanity-profile -i fasta_file -s {sam,bam}_file -c output_file
 
     ***********************************************************************
     ******************************BinSanity********************************
@@ -38,8 +38,6 @@ optional arguments:
   -s INPUTMAPLOC
                             identify location of BAM files
                             BAM files should be indexed and sorted
-  --ids INPUTIDS
-                            Identify file containing contig ids
   -c OUTCOV
                             Identify name of output file for coverage information
   --transform TRANSFORM
@@ -81,7 +79,7 @@ contig-3
 <p> Other transformations can be useful in cases where there is an extremely low range distribution of coverages and when coverage values are low
 
 ```
-$ Binsanity-profile -i assembly.fa -s directory/to/BAM/files --ids ids.txt
+$ Binsanity-profile -i assembly.fa -s directory/to/BAM/files
 ```
 * Note that it will read in ALL BAM files in the directory indicated and try to incorporate those into the coverage profile
 * This script will output two files. The raw `.cov` file and the transformed `.cov.x100.lognorm` coverage profile.
@@ -103,28 +101,10 @@ Lets say you have a directory system that looks like this:
 $ ls
 igmBAM_Files igm.fa 
 ```
-Where igmBAM_Files is a directory containing the mapping files for the contigs contained in igm.fa. 
-While in this directory you would first need to generate the `ids` file. We provided the `get-ids` script for this purpose.
-```
-usage: get-ids -f directory/with/fasta -l fasta/file/ -o outputName -x contig/length > output
-
-optional arguments:
-  -h, --help        show this help message and exit
-  -f INPUTPUTATIVE  Specify the directory containing fasta file
-  -o INPUTOUTPUT    Specify the output file
-  -l INPUTFASTA     Specify fasta file
-  -x INPUTLENGTH    Specify minimum length to be incorporated
-```
-* Once a ids file is generated you can run `Binsanity-profile`
-<p>
+Where igmBAM_Files is a directory containing the mapping files for the contigs contained in igm.fa. To run the `Binsanity-profile` you would do this:
 
 ```
-$ ls
-igmBAM_Files  igm.fa  igm_contig_ids.txt
-```
-*Run Binsanity-profile*
-```
-Binsanity-profile -i igm.fa -s igmBAM_Files --ids igm_contig_ids.txt -c igm_coverage 
+Binsanity-profile -i igm.fa -s igmBAM_Files -c igm_coverage 
 
 ```
 This will output two files, `igm_coverage.cov` and `igm_coverage.cov.x100.lognorm` into the working directory. The file you will input into the next step will be the transformed file `igm_coverage.cov.x100.lognorm`. 
@@ -266,6 +246,7 @@ usage: Binsanity-lc -f [/path/to/fasta] -l [fastafile] -c [coverage file] -o [ou
     **    contigs using coverage prior to running Binsanity and Binsanity-refine sequentially.    **
     **    The following is including in the workflow:                                             **
     **       Step 1: Use Coverage to Subsample contigs with K-mean Clustering                     **
+    **       (1000 initializations)                                                               **
     **       STEP 2: Run Binsanity                                                                **
     **       STEP 3: Run CheckM to estimate completeness for Refinement                           **
     **       STEP 4: Run Binsanity-refine                                                         **
@@ -297,14 +278,18 @@ optional arguments:
   -d DampeningFactor    Specify a damping factor between 0.5 and 1 [Default: 0.95]
 
   -l FastaFile Name     Specify the fasta file containing contigs you want to cluster
--x SizeCutOff         Specify the contig size cut-off [Default:1000 bp]
+
+  -x SizeCutOff         Specify the contig size cut-off [Default:1000 bp]
 
   -o Output Directory   Give a name to the directory BinSanity results will be output in
                             [Default:'BINSANITY-RESULTS']
 
-  --threads Threads     Indicate how many threads you want dedicated to the subprocess CheckM
-                            [Default: 1]
+  --checkm_threads Threads
+                        Indicate how many threads you want dedicated to the subprocess CheckM [Default: 1]
 
+  --kmean_threads kmeanThread
+                        Indicate how many threads you want dedicated to kmeans clustering
+                            [Default: 1]
   --kmer Kmer           Indicate a number for the kmer calculation [Default: 4]
 
   --refine-preference   Specify a preference for refinement [Default: -25]
@@ -327,7 +312,7 @@ So using the Example DataSet in the github you can test the `Binsanity-lc` run. 
 
 1.`cp` the `igm.fa` and `Infant_gut_assembly.cov.x100.lognorm` files into your working directory.<p>
 
-2. While in this directory run the command `Binsanity-lc -f . -l igm.fa -c Infant_gut_assembly.cov.x100.lognorm --threads 5 -C 5` <p>
+2. While in this directory run the command `Binsanity-lc -f . -l igm.fa -c Infant_gut_assembly.cov.x100.lognorm -C 5` <p>
 
 Let this run until it finishes (if you receive an error before it finishes, check that you have fufilled all the installation of dependencies). When you start the program a log will start printing to the screen so you can track your progress. It should look like this <p>
 
@@ -375,7 +360,7 @@ BinSanity-Final-bins              BinSanityLC-Binsanity-log.txt  Binsanity-recor
 
   * `[Prefix]-BinsanityLC-log.txt` is a copy of the logfile for the run which you can scroll through to track the clustering process. <p>
 
-  * `Binsanity-records` is a directory that contains the initial K-means clustering results, the unrefined clustering results, and the CheckM results following the initial clustering with Affinity Propagation which have been classified as either high completion, high redundancy, and strain heterogeneous based on initial CheckM results. The following are other files or folders found in the `Binsanity-records` directory.<p>
+  * `Binsanity-records.tar.gz` is a zipped directory that contains the initial K-means clustering results, the unrefined clustering results, and the CheckM results following the initial clustering with Affinity Propagation which have been classified as either high completion, high redundancy, and strain heterogeneous based on initial CheckM results. The following are other files or folders found in the `Binsanity-records` directory.<p>
 
     * `[Prefix]-high_completion` is a directory containing bins classified as high completion using results from CheckM following Step 2. clustering <p>
 
