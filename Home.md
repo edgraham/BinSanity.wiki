@@ -1,12 +1,13 @@
-# BinSanity v0.2.10 #
+# BinSanity v0.3 #
 BinSanity contains a suite a scripts designed to cluster contigs generated from metagenomic assembly into putative genomes. What makes BinSanity unique is the usage of Affinity Propagation (AP) and its  biphasic approach. The biphasic approach whereby contigs are clustered initially with contig coverage followed by refinement using GC% and k-mer frequencies yields more complete bins than similar methods [(See the BinSanity Publication)](https://doi.org/10.7717/peerj.3035)
 
 Additionally, AP is a deterministic algorithim that does not need to set the number of clusters. Affinity Propagation has been shown to be more effective than methods such as k-means in clustering of pictures using a facial recognition as well as identifying regulated transcripts [(Check out the paper here)](10.1126/science.1136800). 
 
-Updates to Binsanity v0.2.10
+Summary of to Binsanity v0.3
 1. All Binsanity scripts have now been fully transitioned to python3 (tested on Python 3.6.8)
-2.Deprecates input of '--ids' for Binsanity-profile 
+2. Deprecates input of '--ids' for Binsanity-profile 
 3. Addresses bug where coverage files produced via Binsanity-profile would occasionally fail to read correctly.
+4. Adds seperate thread flags for the Kmeans clustering and checkM in `Binsanity-lc`. 
 
 Updates to Binsanity v0.2.8:
 
