@@ -1,6 +1,6 @@
 ## **Install the latest stable version of the BinSanity suite of scripts via pip** ##
 ```
-$ sudo pip install BinSanity
+$ pip3 install BinSanity
 ```
 * Before testing be sure you have all of the dependencies below installed 
 <p>
@@ -10,17 +10,16 @@ $ sudo pip install BinSanity
 Prior to installation via pip be sure all dependencies are also installed.
 > Versions used at time of last update to script are provided in parenthesis.
 * [Python](https://www.python.org/) (v2.7.13+) 
-* [Numpy](http://www.numpy.org/) (v1.11.1)
-* [SciKit](http://scikit-learn.org/stable/install.html) (v0.18)
-* [Biopython](http://biopython.org/wiki/Download) (v1.66)
-* [BedTools](http://bedtools.readthedocs.io/en/latest/content/installation.html) (v2.17.0)
-* [Pandas](http://pandas.pydata.org/) (v0.13.1)
+* [Numpy](http://www.numpy.org/) (v1.17.3)
+* [SciKit](http://scikit-learn.org/stable/install.html) (v0.21.3)
+* [Biopython](http://biopython.org/wiki/Download) (v1.74)
+* [Pandas](http://pandas.pydata.org/) (v0.25.1)
 * [FeatureCounts](http://bioinf.wehi.edu.au/featureCounts/)(v1.5.3)
 
 >Programs used to prepare input files for BinSanity and associated utility scripts include:
 
-* [Bowtie2](https://sourceforge.net/projects/bowtie-bio/) (v2.2.5)
-* [Samtools](http://www.htslib.org/) (v1.2)
+* [Bowtie2](https://sourceforge.net/projects/bowtie-bio/) (v2.3.4.1)
+* [Samtools](http://www.htslib.org/) (v1.9)
 
 # Installation of Dependencies #
 >**Install CheckM**
