@@ -376,7 +376,7 @@ BinSanity-Final-bins              BinSanityLC-Binsanity-log.txt  Binsanity-recor
 
     * `[Prefix]-kmerGC.txt` contains the combined coverage profile with both GC% and k-mer frequencies for the last refined cluster. <p>
 
-    * `T1-REFINED-BINS` contains the refined versions of the genomes in `[Prefix]-high_redundancy` <p>
+    * `[Prefix]-REFINED-BINS` contains the refined versions of the genomes in `[Prefix]-high_redundancy` <p>
 
     * `[Prefix]-binsanity-checkm` contains the CheckM results associated with Step 3. of Binsanity-lc. <p>
 
