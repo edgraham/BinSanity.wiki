@@ -1,14 +1,25 @@
 # Script Usage #
 > ## Binsanity-profile ##
-**NOTE That the BinSanity Profile step will fail if fasta headers aren't simplified.
-This means that the headers should have a single word with no spaces as a descriptor as follows**.
+**Before running BinSanity Profile, you should check your fasta headers. If your fasta headers are all numerical like below:**
+
 ```
->contig_1
-ATCAGTACGTAGCTGCGTCAGTCAGGCTAGCTAGCTAGCTAGCTGATCGTAGCTCGTAGCTTATATATATATATTTTTTT
->contig_2
-...
+>1
+AGTCGATGCAGCTAGCTGATGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCT
+>2
+ACGTGATGCTAGCTAGCTGACTAGCTGCGTTTTACCTATCTATCATCATCTC
+....
+````
+**Or if your sequences are not simplified, meaning headers should have a single word with no spaces as a descriptor as follows:**
 ```
-   * If your contigs are not simplified use the `simplify-fasta` script provided with Binsanity.
+>Contig_1
+AGTCGATGCAGCTAGCTGATGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCT
+>Contig_2
+ACGTGATGCTAGCTAGCTGACTAGCTGCGTTTTACCTATCTATCATCATCTC
+....
+````
+
+**The BinSanity Profile step or subsequent Binsanity clustering may fail in either of these cases. If your contigs are not simplified or are all numerical use the `simplify-fasta` script provided with Binsanity**.
+
 ```
 usage: simplify-fasta -i inputFasta -o outputFasta
 
@@ -17,6 +28,7 @@ optional arguments:
   -i INPUTFASTA  Specify the name of the input file
   -o INPUTOUT    Specify the name for the output file
 ``` 
+
 > **BINSANITY-PROFILE USAGE**
 ```
 usage: Binsanity-profile -i fasta_file -s {sam,bam}_file -c output_file
@@ -69,13 +81,7 @@ To generate input files for BinSanity the script `Binsanity-profile` is provided
   * X10 --> Multiplication by 10
   * X100 --> multiplication by 100
   * SQR --> Square root<br />
-* The `--ids` flag should indicate a file containing the contig ids. This can easily be generated via bash, or through our utilites script `get-ids`. This has parameters `-f` to identify directory containing assembly file, `-l` to identify name of fasta file,`-o` to identify name for output file containing contig ids,  `-x` containign the size cutoff for inclusion in the final coverage profile.
-```
-contig-1
-contig-2
-contig-3
-.....
-```
+
 <p> Other transformations can be useful in cases where there is an extremely low range distribution of coverages and when coverage values are low
 
 ```
@@ -186,6 +192,7 @@ You would run the following command while in this directory to use `Binsanity-wf
 ```
 $ Binsanity-wf -f . -l igm.fa -c Infant_gut_assembly.cov.x100.lognorm -o IGM-BinsanityWF
 ```
+**NOTE there have been some reported issues that if you DO NOT provide the FULL path to the coverage file that there are some issues in reading and opening**
 
 The final output will be deposited in the output specifed by `-o` or by default in a directory called `BINSANITY-RESULTS`. In this case we chose to output into a directory called `IGM-BinsanityWF` which contains the following after running Binsanity-wf: 
 <p>
