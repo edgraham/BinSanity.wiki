@@ -132,7 +132,7 @@ Once the coverage profile is generated for your fasta file you can run either `B
 <p>
 
 ```
-usage: Binsanity-wf -f [/path/to/fasta] -l [FastaFile] -c [CoverageFile] -o [OutputDirectory]
+sage: Binsanity-wf -f [/path/to/fasta] -l [FastaFile] -c [CoverageFile] -o [OutputDirectory]
 
     ************************************************************************************************
     **************************************BinSanity*************************************************
@@ -175,7 +175,10 @@ optional arguments:
   --Prefix PREFIX       Specify a prefix to append to the start of all files generated during Binsanity
   --refine-preference INPUTREFINEDPREF
                         Specify a preference for refinement. [Default: -25]
+  --binPrefix BinPrefix 
+                        Sepcify what prefix you want appended to final Bins {optional}
   --version             show program's version number and exit
+
 ```
 ### *EXAMPLE* ###
 <p>
@@ -238,7 +241,7 @@ Now we can break down each of these files to better understand the output.
 -----------------------------------------------------------------------------------------
 > ## Binsanity-lc ##
 
-* When runnin BinSanity if you encounter an error similar to `S += ((np.finfo(np.double).eps * S + np.finfo(np.double).tiny * 100) *MemoryError` you may be hitting a memory wall when attempting to cluster. Affinity propagation (AP) has time and memory requirements that scale linearly with the number of inputs. In essence this means the difference between clustering 90,000 contigs and 120,000 contigs can be 100's of gb's of memory. The most common error you'll get is due to numpy crashing due to insufficient memory. As of this update there are two ways I suggest dealing with this error. 
+* When running BinSanity if you encounter an error similar to `S += ((np.finfo(np.double).eps * S + np.finfo(np.double).tiny * 100) *MemoryError` you may be hitting a memory wall when attempting to cluster. Affinity propagation (AP) has time and memory requirements that scale linearly with the number of inputs. In essence this means the difference between clustering 90,000 contigs and 120,000 contigs can be 100's of gb's of memory. The most common error you'll get is due to numpy crashing due to insufficient memory. As of this update there are two ways I suggest dealing with this error. 
     1. You could look at your assembly statistics. If you are running BinSanity with defaults the size cut-off is 1000bp. So looking at your assembly how many contigs are less than 5kb? Although we set a default cut off of 1000bp smaller contigs such as this can have slightly divergent coverage profiles and compositional profiles and may cause difficulty while clustering. While running the Tara Oceans dataset in our lab we found that based on our assemblies ~100,000 contigs was what were were left with when we clustered only contigs greater than 5kb. This cut-off worked well for our machine which is a Dell PowerEdge R920 with 1TB of available RAM and Intel Xeon 2.3GHz processor. When we hit ~120,000 contigs though the program typically crashed due to its memory consumption. <p><p>
 
     2. The second option would be to try `Binsanity-lc`. `Binsanity-lc` is a workflow similar to `Binsanity-wf`, but prior to clustering with AP `Binsanity-lc` initially subsets contigs using coverage and [K-Means clustering](http://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html). K-Means is more computationally feasible for assemblies with greater than 100,000 contigs. Following this `Binsanity-lc` follows the same workflow as `Binsanity-wf`. The parameters for `Binsanity-lc` are shown below: <p><p>
@@ -246,14 +249,12 @@ Now we can break down each of these files to better understand the output.
 ```
 usage: Binsanity-lc -f [/path/to/fasta] -l [fastafile] -c [coverage file] -o [output directory]
 
-
-    ************************************************************************************************
+   ************************************************************************************************
     **************************************BinSanity*************************************************
     **    Binsanity-lc is a workflow script that will subset assemblies larger than 100,000       **
     **    contigs using coverage prior to running Binsanity and Binsanity-refine sequentially.    **
     **    The following is including in the workflow:                                             **
     **       Step 1: Use Coverage to Subsample contigs with K-mean Clustering                     **
-    **       (1000 initializations)                                                               **
     **       STEP 2: Run Binsanity                                                                **
     **       STEP 3: Run CheckM to estimate completeness for Refinement                           **
     **       STEP 4: Run Binsanity-refine                                                         **
@@ -294,9 +295,6 @@ optional arguments:
   --checkm_threads Threads
                         Indicate how many threads you want dedicated to the subprocess CheckM [Default: 1]
 
-  --kmean_threads kmeanThread
-                        Indicate how many threads you want dedicated to kmeans clustering
-                            [Default: 1]
   --kmer Kmer           Indicate a number for the kmer calculation [Default: 4]
 
   --refine-preference   Specify a preference for refinement [Default: -25]
@@ -306,6 +304,7 @@ optional arguments:
   --Prefix Prefix       Specify a prefix to append to the start of all directories generated during Binsanity
 
   --version             show program's version number and exit
+
 ```
 * For `Binsanity-lc` the key parameters that need to be set are the `-C` and `--threads`.
     * `-C` sets the cluster number for K-Means.K-Means, unlike AP, classifies and clusters a dataset assuming a k number of clusters which is fixed a priori. The default is 100, but if you have less than 100,000 contigs and are choosing to use `Binsanity-lc` you should reduce this number. The idea behind subsetting is that we split the contigs into more maneagable subunity, but if the number is too high compared to the number of contigs you will end up running out of memory again when it attempts to cluster with AP. So for example if you had 50,000 contigs I would set the `-C` to 50.
